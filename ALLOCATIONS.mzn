@@ -238,31 +238,31 @@ constraint forall(doc in docs)(
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % COVERAGE PARAMETERS
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-int: mon_am_min=3; int: mon_am_max=16;
-int: mon_pm_min=3; int: mon_pm_max=16;
-int: mon_c_min=0;  int: mon_c_max=10;
+int: mon_am_min=3; int: mon_am_max=6;
+int: mon_pm_min=3; int: mon_pm_max=6;
+int: mon_c_min=0;  int: mon_c_max=6;
 
-int: tue_am_min=3; int: tue_am_max=16;
-int: tue_pm_min=3; int: tue_pm_max=16;
-int: tue_c_min=0;  int: tue_c_max=10;
+int: tue_am_min=3; int: tue_am_max=6;
+int: tue_pm_min=3; int: tue_pm_max=6;
+int: tue_c_min=0;  int: tue_c_max=6;
 
-int: wed_am_min=3; int: wed_am_max=16;
-int: wed_pm_min=3; int: wed_pm_max=16;
-int: wed_c_min=0;  int: wed_c_max=10;
+int: wed_am_min=3; int: wed_am_max=6;
+int: wed_pm_min=3; int: wed_pm_max=6;
+int: wed_c_min=0;  int: wed_c_max=6;
 
-int: thu_am_min=3; int: thu_am_max=16;
-int: thu_pm_min=3; int: thu_pm_max=16;
-int: thu_c_min=0;  int: thu_c_max=10;
+int: thu_am_min=3; int: thu_am_max=6;
+int: thu_pm_min=3; int: thu_pm_max=6;
+int: thu_c_min=0;  int: thu_c_max=6;
 
-int: fri_am_min=3; int: fri_am_max=16;
-int: fri_pm_min=3; int: fri_pm_max=16;
-int: fri_c_min=0;  int: fri_c_max=10;
+int: fri_am_min=3; int: fri_am_max=6;
+int: fri_pm_min=3; int: fri_pm_max=6;
+int: fri_c_min=0;  int: fri_c_max=6;
 
-int: sat_am_min=3; int: sat_am_max=16;
-int: sat_pm_min=3; int: sat_pm_max=16;
+int: sat_am_min=3; int: sat_am_max=6;
+int: sat_pm_min=3; int: sat_pm_max=6;
 
-int: sun_am_min=3; int: sun_am_max=16;
-int: sun_pm_min=3; int: sun_pm_max=16;
+int: sun_am_min=3; int: sun_am_max=6;
+int: sun_pm_min=3; int: sun_pm_max=6;
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % MONDAY COVERAGE
@@ -876,13 +876,19 @@ endif
 );
 
 %%%% roster as is ---- in this case a means a p means p u means off 
-
+/*
 predicate roster_as_is(docs:doc)=
     forall(day in days)
     (   alloc[doc,day,AM] = roster[doc,day,a] /\
         alloc[doc,day,PM] = roster[doc,day,p] /\
         alloc[doc,day,C]  = roster[doc,day,c]
     );          
+*/
+predicate roster_as_is(docs:doc)=
+    forall(day in days)
+    (   alloc[doc,day,AM] + alloc[doc,day,PM] <=1
+    );          
+
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1042,7 +1048,7 @@ predicate test_teresa(docs:D) =
                    
 predicate test_brendon(docs:D) =
   (alloc_template14(D,[o,o,o,po,o,po,o,
-                             o,o,o,po,o,po,o]) /\
+                       o,o,o,po,o,po,o]) /\
                    shifts_per_week_la(D,1)
    );
 
@@ -1256,19 +1262,45 @@ predicate test_thu_or_sat() =
 
 
 predicate test_sue_dowling(docs:D) =
-  (alloc_template14(D,[aco,aco,aco,po,po,apo,apo,
-                       aco,aco,aco,po,po,apo,apo]) /\
+  (alloc_template14(D,[o,aco,aco,po,apoc,apo,apo,
+                       o,aco,aco,po,apoc,apo,apo]) /\
   shifts_per_fortnight_la(D,8)     /\
   split_weekends(D)             /\
   assign_weekends(D,1,1,1,1)    /\
   p_per_week_la(D,1)            /\
   a_per_week_range_la(D,1,2)    /\
   c_per_week_la(D,1) /\
-  n_fri_pm[D]=2      /\
-  leave_days(D,{}));
+  n_fri_pm[D] in 2..3 );
+
+predicate test_erin_woodward(docs:D) =
+  (alloc_template14(D,[po,o,ao,co,apo,apo,apo,
+                       po,o,ao,co,apo,apo,apo]) /\
+  shifts_per_fortnight_la(D,8)     /\
+  no_split_weekends(D)             /\
+  assign_weekends(D,1,1,1,1)    /\
+  p_per_week_la(D,1)            /\
+  a_per_week_range_la(D,1,2)    /\
+  c_per_week_la(D,1) /\
+  n_fri_pm[D] in 2..3      /\
+  no_monday_after_sunday(D));
+
+predicate test_yas(docs:D) =
+  %% good for yas
+  (alloc_template14(D,[o,o,o,po,o,po,o,
+                       o,o,o,po,o,po,o]) /\
+                   shifts_per_week_la(D,1));
+
+predicate test_wallace(docs:D) =  (
+        alloc_template14(D,[apo,apo,apo,apo,apo,apo,apo,
+                            apo,apo,apo,apo,apo,apo,apo]) /\
+        shifts_per_fortnight_la(D,1));
 
 
-
+%% last one LEWIS CLARKE
+predicate test_lewis(docs:D) =  (
+        alloc_template14(D,[o,apo,o,apo,o,apo,apo,
+                            o,apo,o,apo,o,apo,apo]) /\
+        n_sat_am[D] + n_sat_pm[D] + n_sun_am[D] + n_sun_pm[D] in 4..5);
 
 %%this live down below
 
@@ -1287,7 +1319,7 @@ predicate testdoc_all_leave() =
 %constraint testdoc_all_leave();
 
 
-constraint test_sue_dowling(TESTDOC);
+%constraint test_sue_dowling(TESTDOC);
 
 %%include "ALLOCATIONS_MH.mzn";
 

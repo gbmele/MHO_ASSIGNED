@@ -3,7 +3,7 @@
 % VIOLATIONS
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-int: RULES = 19;
+int: RULES = 22;
 
 array[1..RULES] of var int: V;
 
@@ -27,15 +27,18 @@ array[1..RULES] of string: RULE_NAME =
       "DAMIEN",    %16
       "BEN_LEE",    %17
       "jannet",      %18
-      "all as is",
+      "all as is", %19
+      "SUE DOWLING", %20
+      "ERIN WOODWARD", %21
+      "Yas perera", %22
 ];
 
 constraint
     rule(true, V[1],  test_amrita(avarma))       /\
-    rule(true, V[2],  true) /\ % test_greg_nathan(gnathan)) /\
+    rule(true, V[2],  test_greg_nathan(gnathan)) /\
     rule(true, V[3],  test_martin_lew(mlew))     /\
     rule(true, V[4],  test_teresa(tbridga))      /\
-    rule(true, V[5],  test_brendon(bmc))         /\  
+    rule(true, V[5],  test_brendon(bmccart))         /\  
     rule(true, V[6],  test_rm(rmarson))          /\
     rule(true, V[7],  test_min(mchong))          /\          
     rule(true, V[8],  test_carlos(ccobela))      /\          
@@ -49,15 +52,28 @@ constraint
     rule(true, V[16], test_damien(dhezeki))      /\   
     rule(true, V[17], test_ben_lee(blee))        /\  
     rule(true, V[18], test_jannet(jchan))        /\
-    rule(true, V[19], roster_as_is(parcher) /\ 
-                      roster_as_is(yperera) %  /\
-                      %roster_as_is(mlynch)  /\
-                      %roster_as_is(aroseng)  /\
-                      %roster_as_is(lbridgf)  /\
-                      %roster_as_is(lsmith)   /\
-                      %roster_as_is(hlauren) 
-        ) 
-
+    
+    ( /*one block of as_is*/
+     rule(true, V[19], roster_as_is(parcher)) /\ 
+                       roster_as_is(mlynch)  /\
+                       roster_as_is(aroseng)  /\
+                       roster_as_is(lbridgf)  /\
+                       roster_as_is(lsmith)   /\
+                       roster_as_is(hlauren)  /\
+                       roster_as_is(xhoo)     /\
+                       test_wallace(awallac)  /\
+                       roster_as_is(lward)    /\
+                       roster_as_is(ssurka)    /\
+                       roster_as_is(rprimro)   /\
+                       roster_as_is(kmoussa)   /\
+                       test_lewis(lclarke)    
+                       
+    ) /\   
+    rule(true,V[20], test_lewis(lclarke)) /\
+    
+    rule(true,V[21], test_erin_woodward(ewoodwa)) /\
+    
+    rule(true,V[22], test_yas(yperera))
 ;
 
 
