@@ -28,7 +28,7 @@ array[docs,days] of var ROLE: role;
 %%TEMP CHANNEL TO ALLOW ROSTER ZERO TO WORK
 
 
-constraint forall(doc in docs,day in days) (set_ROLE(doc,0,15,0,15,0,15));
+constraint forall(doc in docs,day in days) (set_ROLE(doc,0,25,0,25,0,25));
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -209,3 +209,18 @@ output [
      ])
   ++ "\n"
 ];
+
+
+%% SIC2 COUNTS
+output [     
+  show(d)     
+  ++ " \t\tS = " ++ show(n_ssu[d])     
+  ++ " \tI = " ++ show(n_inc[d])     
+  ++ " \tOC = " ++ show(n_occ[d])     
+  ++ "\n"     
+  | d in docs       
+  ];     
+
+
+
+output[ if(fix(role[doc,day]=OC)) then show(doc) ++"-" ++show(day)++ "day "++show(alloc[doc,day,PM]) ++ "\n" else "" endif | doc in docs, day in days];

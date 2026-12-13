@@ -1,5 +1,5 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SIC LAYER  
+% ROLE LAYER  
 %            later on call this the ROLE layer
 % alloc determines who is AM / PM / C
 %
@@ -42,8 +42,8 @@ constraint forall(day in days) (sum(doc in docs)(bool2int(role[doc,day] = INC)) 
 constraint forall(day in days) (sum(doc in docs)(bool2int(role[doc,day] =  OC)) = 1);
 
 
-constraint forall(day in days) (sum(doc in docs)(bool2int(role[doc,day] = STAR_AM)) <= 1);
-constraint forall(day in days) (sum(doc in docs)(bool2int(role[doc,day] = STAR_PM)) <= 1);
+constraint forall(day in days) (sum(doc in docs)(bool2int(role[doc,day] = STAR_AM)) = 1);
+constraint forall(day in days) (sum(doc in docs)(bool2int(role[doc,day] = STAR_PM)) = 1);
 constraint forall(day in days) (sum(doc in docs)(bool2int(role[doc,day] = RES_AM )) = 1);
 constraint forall(day in days) (sum(doc in docs)(bool2int(role[doc,day] = RES_PM )) = 1);
 
@@ -339,12 +339,24 @@ output [
        | day in days
      ])
   ++ "\n"
-
-
-
-
-
-
-
-
 ];
+
+%% ALLROLE COUNTS
+output [     
+  show(d)     
+  ++ " \t\tS = " ++ show(n_ssu[d])     
+  ++ " \tI = " ++ show(n_inc[d])     
+  ++ " \tOC = " ++ show(n_occ[d])     
+  ++ " \tSTAR_AM = " ++ show(n_star_am[d])     
+  ++ " \tSTAR_PM = " ++ show(n_star_pm[d])     
+  ++ " \tRES_AM = " ++ show(n_res_am[d])     
+  ++ " \tRES_PM = " ++ show(n_res_pm[d])     
+  ++ "\n "     
+  | d in docs       
+  ];     
+
+
+
+
+
+

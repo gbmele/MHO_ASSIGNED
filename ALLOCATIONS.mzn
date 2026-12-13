@@ -238,31 +238,30 @@ constraint forall(doc in docs)(
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % COVERAGE PARAMETERS
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-int: mon_am_min=3; int: mon_am_max=6;
-int: mon_pm_min=3; int: mon_pm_max=6;
-int: mon_c_min=0;  int: mon_c_max=6;
+int: mon_am_min=3  ; int: mon_am_max=5;
+int: mon_pm_min=4; int: mon_pm_max=5;
+int: mon_c_min=0;  int: mon_c_max=4;
 
-int: tue_am_min=3; int: tue_am_max=6;
-int: tue_pm_min=3; int: tue_pm_max=6;
+int: tue_am_min=3; int: tue_am_max=5;
+int: tue_pm_min=4; int: tue_pm_max=6;
 int: tue_c_min=0;  int: tue_c_max=6;
 
-int: wed_am_min=3; int: wed_am_max=6;
-int: wed_pm_min=3; int: wed_pm_max=6;
-int: wed_c_min=0;  int: wed_c_max=6;
+int: wed_am_min=4; int: wed_am_max=6;
+int: wed_pm_min=4; int: wed_pm_max=5;
+int: wed_c_min=0;  int: wed_c_max=11;
+int: thu_am_min=4; int: thu_am_max=6;
+int: thu_pm_min=3; int: thu_pm_max=5;
+int: thu_c_min=0;  int: thu_c_max=16;
 
-int: thu_am_min=3; int: thu_am_max=6;
-int: thu_pm_min=3; int: thu_pm_max=6;
-int: thu_c_min=0;  int: thu_c_max=6;
-
-int: fri_am_min=3; int: fri_am_max=6;
-int: fri_pm_min=3; int: fri_pm_max=6;
+int: fri_am_min=4; int: fri_am_max=5;
+int: fri_pm_min=4; int: fri_pm_max=5;
 int: fri_c_min=0;  int: fri_c_max=6;
 
-int: sat_am_min=3; int: sat_am_max=6;
-int: sat_pm_min=3; int: sat_pm_max=6;
+int: sat_am_min=3; int: sat_am_max=4;
+int: sat_pm_min=3; int: sat_pm_max=4;
 
-int: sun_am_min=3; int: sun_am_max=6;
-int: sun_pm_min=3; int: sun_pm_max=6;
+int: sun_am_min=3; int: sun_am_max=4;
+int: sun_pm_min=3; int: sun_pm_max=4;
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % MONDAY COVERAGE
@@ -1022,27 +1021,26 @@ predicate test_greg_nathan(docs:D) =
   (alloc_template14(D,[po,o,po,co,o,po,o,
                        po,o,po,co,o,po,o])    /\
                    c_per_week_la(D,1)  /\ 
-                   p_per_week_la(D,2)   /\
-                   every_saturday(D));
+                   %p_per_week_la(D,2)   /\
+                   every_monday(D)  
+                   /\ every_saturday(D));
                    
 predicate test_martin_lew(docs:D) =
   (alloc_template14(D,[o,o,ao,ao,o,o,apo,
                        o,o,ao,ao,o,o,apo])    /\
-                   a_per_week_range_la(D,2,2) /\
-                   leave_days(D,{})           /\
+                    every_wednesday(D) /\ every_thursday(D)  /\
                     every_sunday(D)           %%every sunday is must work every sunday and this is leave aware
 ); 
 
 predicate test_teresa(docs:D) =
-  (alloc_template14(D,[apo,ao,co,apo,apo,apo,apo,
-                             apo,ao,co,apo,apo,apo,apo]) /\
+  (alloc_template14(D,[apo,apo,co,apo,apo,apo,apo,
+                       apo,apo,co,apo,apo,apo,apo]) /\
                   
-                   leave_weeks(D,{})     /\
                    apc_per_week_la(D,1,1,1) /\
                    assign_weekends(D,1,1,1,1) /\
-                   no_split_weekends(D) /\ no_consec_weekends(D) /\
-                   no_weekend_before_leave(D) /\
-                   n_fri_pm[D] in 2..3 /\
+                   no_split_weekends(D) /\ %no_consec_weekends(D) /\
+                %   no_weekend_before_leave(D) /\
+                   n_fri_pm[D] =2 /\
                    no_three_pms(D));
 
                    
@@ -1125,8 +1123,8 @@ predicate test_db(docs:D) =
 
 
 predicate test_gm(docs:D) =
-    (alloc_template14(D,[co,po,o,co,ao,ao,ao,
-                         co,po,o,co,ao,ao,ao]) /\
+    (alloc_template14(D,[co,po,o,co,aco,ao,ao,
+                         co,po,o,co,aco,ao,ao]) /\
  
     leave_weeks(D,{})  /\
     shifts_per_fortnight_la(D,8) /\
@@ -1142,7 +1140,7 @@ predicate test_gm(docs:D) =
 
 predicate test_jlim(docs:D) =
     (alloc_template14(D,[o,ao,co,ao,o,apo,apo,
-                               o,po,co,po,o,apo,apo]) /\
+                         o,po,co,po,o,apo,apo]) /\
  
     leave_weeks(D,{})  /\
     shifts_per_fortnight_la(D,6) /\
@@ -1163,34 +1161,35 @@ predicate test_dl(docs:D) =
     assign_weekends(D,2,0,2,0) /\
     no_split_weekends(D) /\ 
     %no_consec_weekends(D) /\
-    %no_monday_after_sunday(D) /\
+    no_monday_after_sunday(D) /\
     p_per_week_la(D,1) /\
     c_per_week_la(D,1) /\
     a_per_week_range_la(D,1,2) /\
     n_fri_pm[D]=2   /\
+    
     sum(d in days where d mod 7 = 4,s in {AM,PM})(alloc[D,d,s])<= david_lowman_min_thursday
     );
 
 predicate test_cknight(docs:D) =
     (alloc_template14(D,[apo,apo,apo,o,apo,apo,apo,
-                               apo,apo,apo,o,apo,apo,apo]) /\
+                         apo,apo,apo,o,apo,apo,apo]) /\
  
-    shifts_per_fortnight(D,7) /\
+    shifts_per_fortnight(D,6) /\
     leave_weeks(D,{})  /\
     no_split_weekends(D) /\ 
     %no_monday_after_sunday(D) /\
     no_three_pms(D) /\
     no_four_ams(D)  /\
-    n_sat_am[D] in 2..4 /\ n_sat_pm[D] in 2..4
+    n_sat_am[D] in 2..8 /\ n_sat_pm[D] in 2..8
     );
 
 predicate test_kimson(docs:D) =
     (alloc_template14(D,[po,po,co,po,po,po,po,
                                o,o,o,o,o,o,o]) /\
     leave_days(D,{}) /\
-    shifts_per_fortnight_la(D,4) /\
+    shifts_per_fortnight_la(D,5) /\
     (forall(d in days where d mod 14 = 3) (roster[D,d,l] =0  -> alloc[D,d,C] = 1))  /\
-    no_split_weekends(D) 
+    no_split_weekends(D) /\ n_sat_pm[D] in 4..5
     );
 
 
@@ -1201,7 +1200,7 @@ predicate test_sk(docs:D) =
     leave_weeks(D,{}) /\
     no_split_weekends(D) /\
     no_consec_weekends(D) /\
-    assign_weekends(D,1,1,1,1) /\
+    assign_weekends(D,0,2,0,2) /\
     c_per_week_la(D,1)         /\
     p_per_week_la(D,1)         /\
     a_per_week_range_la(D,0,1) /\
@@ -1215,17 +1214,17 @@ predicate test_sk(docs:D) =
 
 predicate test_damien(docs:D) =
     (alloc_template14(D,[o,o,ao,o,po,po,o,
-                               o,o,ao,o,po,po,o]) /\
-    leave_days(D,{}) /\
-    p_per_week_la(D,1) /\
+                         o,o,ao,o,po,po,o]) /\
+    leave_weeks(D,{}) /\
+    every_friday(D) /\
     a_per_week_range_la(D,0,1) /\
-    assign_weekends(D,0,4,0,0) /\
+    assign_weekends(D,0,1,0,0) /\
     forall(day in days where day mod 7 = 6 /\ day + 7 <= max(days))
       (    alloc[D,day,PM]  +  alloc[D,day+7,PM] <=1  %% no consec  saturdays -this fails when he has leave  
         /\ 
             alloc[D,day-3,AM] + alloc[D,day,PM] <=1    ) 
-    /\
-    shifts_per_fortnight(D,4)
+    
+    /\ shifts_per_fortnight_la(D,4)
     );
 
 
@@ -1238,7 +1237,7 @@ predicate test_ben_lee(docs:D) =
     no_split_weekends(D) /\ 
     no_three_pms(D) /\
     no_four_ams(D)  /\
-    n_sat_am[D] in 2..4 /\ n_sat_pm[D] in 2..4
+    n_sat_am[D] in 2..6 /\ n_sat_pm[D] in 2..6
     );
 
 predicate test_jannet(docs:D) =
@@ -1273,8 +1272,8 @@ predicate test_sue_dowling(docs:D) =
   n_fri_pm[D] in 2..3 );
 
 predicate test_erin_woodward(docs:D) =
-  (alloc_template14(D,[po,o,ao,co,apo,apo,apo,
-                       po,o,ao,co,apo,apo,apo]) /\
+  (alloc_template14(D,[po,o,ao,apoc,apoc,apo,apo,
+                       po,o,ao,apoc,apoc,apo,apo]) /\
   shifts_per_fortnight_la(D,8)     /\
   no_split_weekends(D)             /\
   assign_weekends(D,1,1,1,1)    /\
@@ -1308,7 +1307,7 @@ predicate testdoc_all_leave() =
   leave_weeks(TESTDOC,{1,2,3,4,5,6,7,8,9,10})
   ;
 
-
+constraint testdoc_all_leave();
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1469,6 +1468,42 @@ predicate every_saturday(docs: doc) =
 
 predicate every_sunday(docs: doc) =
   forall(day in days where day mod 7 = 0)
+    (
+      alloc[doc,day,AM]
+    + alloc[doc,day,PM]
+    =
+      bool2int(not roster[doc,day,l])
+    );
+
+predicate every_monday(docs: doc) =
+  forall(day in days where day mod 7 = 1)
+    (
+      alloc[doc,day,AM]
+    + alloc[doc,day,PM]
+    =
+      bool2int(not roster[doc,day,l])
+    );
+
+predicate every_wednesday(docs: doc) =
+  forall(day in days where day mod 7 = 3)
+    (
+      alloc[doc,day,AM]
+    + alloc[doc,day,PM]
+    =
+      bool2int(not roster[doc,day,l])
+    );
+
+predicate every_thursday(docs: doc) =
+  forall(day in days where day mod 7 = 4)
+    (
+      alloc[doc,day,AM]
+    + alloc[doc,day,PM]
+    =
+      bool2int(not roster[doc,day,l])
+    );
+
+predicate every_friday(docs: doc) =
+  forall(day in days where day mod 7 = 5)
     (
       alloc[doc,day,AM]
     + alloc[doc,day,PM]

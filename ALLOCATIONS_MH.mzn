@@ -3,6 +3,7 @@
 % VIOLATIONS
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+
 int: RULES = 22;
 
 array[1..RULES] of var int: V;
@@ -31,6 +32,7 @@ array[1..RULES] of string: RULE_NAME =
       "SUE DOWLING", %20
       "ERIN WOODWARD", %21
       "Yas perera", %22
+      %"sue dowling", %23
 ];
 
 constraint
@@ -53,33 +55,35 @@ constraint
     rule(true, V[17], test_ben_lee(blee))        /\  
     rule(true, V[18], test_jannet(jchan))        /\
     
-    ( /*one block of as_is*/
-     rule(true, V[19], roster_as_is(parcher)) /\ 
+    ( 
+     rule(true, V[19], roster_as_is(mlynch)) /\ 
                        roster_as_is(mlynch)  /\
                        roster_as_is(aroseng)  /\
-                       roster_as_is(lbridgf)  /\
+                       roster_as_is(lbridgf)  /\  
+                       %every_monday(lbridgf) /\ every_wednesday(lbridgf) /\
                        roster_as_is(lsmith)   /\
                        roster_as_is(hlauren)  /\
                        roster_as_is(xhoo)     /\
-                       test_wallace(awallac)  /\
+                       %test_wallace(awallac)  /\
                        roster_as_is(lward)    /\
                        roster_as_is(ssurka)    /\
                        roster_as_is(rprimro)   /\
-                       roster_as_is(kmoussa)   /\
-                       test_lewis(lclarke)    
+                       roster_as_is(kmoussa)   /\ roster_as_is(aroseng) /\
+                       roster_as_is(lclarke)    
                        
-    ) /\   
-    rule(true,V[20], test_lewis(lclarke)) /\
+    ) 
     
-    rule(true,V[21], test_erin_woodward(ewoodwa)) /\
+    /\ rule(true,V[20], test_lewis(lclarke)) 
     
-    rule(true,V[22], test_yas(yperera))
+    /\ rule(true,V[21], test_erin_woodward(ewoodwa)) 
+    
+    /\ rule(true,V[22], test_yas(yperera))
+    
+    %/\
+    %rule(true,V[23], test_sue_dowling(sdowlin))
 ;
 
-
 %% put production predicats here --- 
-
-
 
 
 
@@ -117,9 +121,10 @@ output
 % OBJECTIVE
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-solve minimize sum(i in 1..RULES)(V[i])
+solve :: int_search(V, first_fail, indomain_min, complete)
 
-    + 1000 * total_am_shortfall
+     minimize sum(i in 1..RULES)(V[i])
+        + 1000 * total_am_shortfall
     + 1000 * total_pm_shortfall
     
     + 10000 * min_chong_mon_am
@@ -127,8 +132,6 @@ solve minimize sum(i in 1..RULES)(V[i])
 
 
 ;
-  
-
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -156,9 +159,5 @@ output
 output["\n\nOTHER MINIMIZERS\n"];
 output["min chong min mon am \(min_chong_mon_am) \n"];
 output["david lowman min thursday \(david_lowman_min_thursday) \n"];
-
-
-
 %%%% put all the test_docs+for_this_cost_center_here
-
 
