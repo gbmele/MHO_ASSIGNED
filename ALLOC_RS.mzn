@@ -104,18 +104,30 @@ output [
 %%%%%%%%% 1D array  - OMG this is so powerful!!!!!
 
 array[1..DAYS] of var docs: ssu_doc;
+array[1..DAYS] of var docs: star_am_doc;
 
-array[docs] of var 0..DAYS: n_ssu = [count(ssu_doc, doc) | doc in docs];
+array[docs] of var 0..DAYS: n_ssu      = [count(ssu_doc, doc)     | doc in docs];
+array[docs] of var 0..DAYS: n_str_am =   [count(star_am_doc, doc) | doc in docs];
    
-constraint forall(day in 1..DAYS) (roster[ssu_doc[day],day,a]); %%% automatically eands inc_doc[day] is a different doc!!!!
+constraint forall(day in 1..DAYS)((roster[    ssu_doc[day], day,a]));
+constraint forall(day in 1..DAYS) ((roster[star_am_doc[day], day,a]));
 
-   
+
+
+constraint forall(day in 1..DAYS)(alldifferent([ssu_doc[day],star_am_doc[day]]));   
 %%%%%
-predicate set_sss(docs:doc,int: smin,int:smax)=
-    n_ssu[doc] in smin..smax;
+
+predicate set_sss(docs:doc,int: smin,int:smax, int:sam_min, int:sam_max)=
+    n_ssu[doc] in smin..smax /\
+    n_str_am[doc] in sam_min..sam_max ;
+
 %%%%%                  
             
-constraint forall(doc in docs)(set_sss(doc,0,4));            
+constraint forall(doc in docs)(set_sss(doc,0,4, 0,4));            
             
-output[show(ssu_doc)];
-output[show(doc) ++ " " ++ show(n_ssu[doc]) ++ "\n" | doc in docs];
+output["\n" ++ show(ssu_doc) ++ "\n"];
+
+%output["\n" ++ show(star_am_doc) ++ "\n"];
+output["\(doc) SSU-\(n_ssu[doc]) STAR-\(n_str_am[doc])\n" | doc in docs];
+output["\n\n\n\n\n\n"];
+output["\(star_am_doc[day])," | day in 1..DAYS];

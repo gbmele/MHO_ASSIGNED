@@ -1,6 +1,10 @@
 % DAILY REQUIREMENTS    WHEN ROSTER[doc,day,shift] NOT FULLY DONE THE REQUIREMENTS <=1
 % at line 65
-include "globals.mzn" ;             
+include "globals.mzn" ;           
+include "ALLOC_RS.mzn";
+%include "ALLOCATE_RRSS.mzn";
+  
+      
 %include "ALLOCATIONS.mzn" ;       
 %include "ALLOCATIONS_MH.mzn" ;       
 %include "ALLOCATIONS_JUSTONCE.mzn";
@@ -101,7 +105,7 @@ bool2int(inc[d,day]) <= 1
 
 array[docs] of var int: n_s;    
 
-array[docs] of var int: n_i;    
+array[docs] of var int: n_i;     
 
 array[docs] of var int: n_oc;    
 
@@ -162,7 +166,7 @@ n_oc[d] <= target_oc[d]  /\ n_oc[d] >=min_oc[d] );
 
      
 
-int: min_oc_gap=5;    
+int: min_oc_gap=4;    
 
 constraint    
 
@@ -257,6 +261,50 @@ output [
   sh in shifts    
 
   where fix(roster[d,day,sh])])++ "\n"| d in docs]; 
+output
+[
+    "AM_COUNT,"
+    ++ concat([
+        show(sum(d in docs)(roster[d,day,a]))
+        ++
+        if day mod 14 = 0 then "||"
+        elseif day mod 7 = 0 then "|"
+        else ","
+        endif
+        | day in 1..DAYS
+    ])
+    ++ "\n",
+
+    "PM_COUNT,"
+    ++ concat([
+        show(sum(d in docs)(roster[d,day,p]))
+        ++
+        if day mod 14 = 0 then "||"
+        elseif day mod 7 = 0 then "|"
+        else ","
+        endif
+        | day in 1..DAYS
+    ])
+    ++ "\n"
+];  
+  
+/*  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ output [
+    "Day " ++ show(day)
+    ++ " AM=" ++ show(
+        sum(d in docs)(bool2int(fix(roster[d,day,a])))
+    )
+    ++ " PM=" ++ show(
+        sum(d in docs)(bool2int(fix(roster[d,day,p])))
+    )
+    ++ "\n"
+    | day in 1..DAYS
+]; 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  
+*/  
+  
+  
+  
 
 %% SIC COUNTS
 output [     
@@ -272,38 +320,38 @@ predicate set_SIC(docs:doc,int:minS,int:S,int:minI,int:I,int:OC_min,int:OC_max)=
   (min_s[doc]=minS /\ target_s[doc]= S /\ min_i[doc]=minI /\ target_i[doc] = I /\ min_oc[doc]=OC_min /\ target_oc[doc]=OC_max); 
 
 
-constraint set_SIC(blee,2,4,   2,4,   0,5);
-constraint set_SIC(gmele,3,6,   0,0,   0,5);
-constraint set_SIC(mchong,2,4,   2,4,   0,5);
-constraint set_SIC(hlauren,2,4,   0,5,   0,5);
-constraint set_SIC(kvu,0,0,   0,0,   0,5);
-constraint set_SIC(avarma,2,4,   2,4,   0,5);
+constraint set_SIC(blee,0,4,   0,4,   0,5);
+constraint set_SIC(gmele,1,6,   0,0,   0,5);
+constraint set_SIC(mchong,0,4,   0,4,   0,5);
+constraint set_SIC(hlauren,1,4,   0,5,   0,5);
+constraint set_SIC(kvu,0,5,   0,5,   0,5);
+constraint set_SIC(avarma,0,4,   0,4,   0,5);
 constraint set_SIC(jchan,0,5,   0,5,   0,5);
-constraint set_SIC(dbui,0,0,   2,4,   0,5);
-constraint set_SIC(sdowlin,2,4,   2,4,   0,5);
+constraint set_SIC(dbui,0,0,   0,4,   0,5);
+constraint set_SIC(sdowlin,0,4,   0,4,   0,5);
 constraint set_SIC(yperera,0,0,   0,5,   0,5);
-constraint set_SIC(ccobela,2,4,   2,4,   0,5);
-constraint set_SIC(dlowman,2,4,   2,4,   0,5);
-constraint set_SIC(rmarson,0,4,   2,4,   0,5);
-constraint set_SIC(jlim,3,4,   3,5,   0,5);
-constraint set_SIC(mlew,2,4,   2,5,   0,5);
+constraint set_SIC(ccobela,0,4,   0,4,   0,5);
+constraint set_SIC(dlowman,0,4,   0,4,   0,5);
+constraint set_SIC(rmarson,0,4,   0,4,   0,5);
+constraint set_SIC(jlim,0,4,   0,5,   0,5);
+constraint set_SIC(mlew,0,4,   0,5,   0,5);
 constraint set_SIC(rgunn,0,0,   0,0,   0,5);
-constraint set_SIC(cknight,2,4,   2,5,   0,5);
-constraint set_SIC(tbridga,2,4,   2,5,   0,5);
-constraint set_SIC(skapita,0,0,   2,5,   0,5);
+constraint set_SIC(cknight,0,4,   0,5,   0,5);
+constraint set_SIC(tbridga,0,4,   0,5,   0,5);
+constraint set_SIC(skapita,0,0,   0,5,   0,5);
 constraint set_SIC(bmccart,0,0,   0,0,   0,5);
-constraint set_SIC(ssurka,3,4,   3,5,   0,5);
-constraint set_SIC(xhoo,2,4,   3,5,   0,5);
-constraint set_SIC(ewoodwa,1,4,   2,5,   0,5);
+constraint set_SIC(ssurka,0,4,   0,5,   0,5);
+constraint set_SIC(xhoo,0,4,   0,5,   0,5);
+constraint set_SIC(ewoodwa,0,4,   0,5,   0,5);
 constraint set_SIC(gnathan,0,5,   0,5,   0,5);
-constraint set_SIC(lsmith,3,4,   3,4,   0,5);
+constraint set_SIC(lsmith,0,4,   0,4,   0,5);
 constraint set_SIC(lclarke,0,3,   0,5,   0,5);
 constraint set_SIC(dhezeki,0,2,   0,5,   0,5);
 constraint set_SIC(kmoussa,0,5,   0,5,   0,5);
 constraint set_SIC(parcher,0,0,   0,0,   0,5);
-constraint set_SIC(lbridgf,2,3,   2,5,   0,5);
+constraint set_SIC(lbridgf,0,3,   0,5,   0,5);
 constraint set_SIC(awallac,0,5,   0,5,   0,5);
-constraint set_SIC(mlynch,2,4,   0,5,   0,5);
+constraint set_SIC(mlynch,0,4,   0,5,   0,5);
 constraint set_SIC(rprimro,0,5,   0,5,   0,5);
 constraint set_SIC(lward,0,5,   0,5,   0,5);
 
@@ -590,7 +638,7 @@ constraint roster[hlauren,69,o] = 1;
 constraint roster[hlauren,70,o] = 1;
 constraint roster[kvu,1,o] = 1;
 constraint roster[kvu,2,o] = 1;
-constraint roster[kvu,3,c] = 1;
+constraint roster[kvu,3,a] = 1;
 constraint roster[kvu,4,c] = 1;
 constraint roster[kvu,5,p] = 1;
 constraint roster[kvu,6,p] = 1;
@@ -1428,8 +1476,8 @@ constraint roster[rgunn,67,o] = 1;
 constraint roster[rgunn,68,o] = 1;
 constraint roster[rgunn,69,o] = 1;
 constraint roster[rgunn,70,o] = 1;
-constraint roster[cknight,1,po] = 1;
-constraint roster[cknight,2,p] = 1;
+constraint roster[cknight,1,a] = 1;
+constraint roster[cknight,2,a] = 1;
 constraint roster[cknight,3,o] = 1;
 constraint roster[cknight,4,o] = 1;
 constraint roster[cknight,5,p] = 1;
@@ -2688,5 +2736,4 @@ constraint roster[lward,67,o] = 1;
 constraint roster[lward,68,o] = 1;
 constraint roster[lward,69,o] = 1;
 constraint roster[lward,70,o] = 1;
-
 
